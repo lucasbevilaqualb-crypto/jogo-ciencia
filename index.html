@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a1628">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Combate aos Microrganismos</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --azul-escuro: #0a1628;
+    --azul-medio: #0d2347;
+    --azul-borda: #1e5fa8;
+    --azul-borda-fraco: #1e3a5f;
+    --azul-borda-fraquissimo: #2a4a6e;
+    --azul-escuro-card: #0f3060;
+    --texto-principal: #e8f4ff;
+    --texto-destaque: #7ec8f7;
+    --texto-apagado: #5a8ab0;
+    --texto-medio: #8aaccc;
+    --texto-claro: #c5daf5;
+    --verde-ok: #6dffa0;
+    --borda-ok: #00b450;
+    --fundo-ok: rgba(0,180,80,0.2);
+    --vermelho-erro: #ff8888;
+    --borda-erro: #dc3c3c;
+    --fundo-erro: rgba(220,60,60,0.2);
+    --amarelo: #ffd566;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--azul-escuro);
+    color: var(--texto-principal);
+    font-family: 'Roboto', sans-serif;
+    overflow-x: hidden;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+
+  /* ===== TELAS ===== */
+  .tela {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+    padding: 24px 20px;
+    width: 100%;
+    position: relative;
+  }
+  .tela.ativa { display: flex; }
+
+  /* ===== PARTÍCULAS ===== */
+  #particulas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .particula {
+    position: absolute;
+    opacity: 0.1;
+    font-size: 20px;
+    animation: flutuar linear infinite;
+  }
+  .tela > * { position: relative; z-index: 1; }
+
+  /* ===== POPUP INSTALAÇÃO ===== */
+  #popup-instalacao {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.82);
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    padding: 20px;
+  }
+  #popup-instalacao.visivel { display: flex; }
+  #caixa-popup {
+    background: var(--azul-medio);
+    border: 1px solid var(--azul-borda);
+    border-radius: 20px;
+    padding: 32px 28px;
+    max-width: 360px;
+    width: 100%;
+    text-align: center;
+  }
+  .popup-icone { font-size: 56px; margin-bottom: 14px; }
+  .popup-titulo { color: var(--texto-destaque); font-size: 22px; font-weight: 700; margin-bottom: 10px; }
+  .popup-texto { color: var(--texto-medio); font-size: 15px; line-height: 1.6; margin-bottom: 24px; }
+  .popup-botoes { display: flex; flex-direction: column; gap: 10px; }
+  .botao-instalar {
+    background: var(--azul-borda);
+    color: var(--texto-principal);
+    border: none;
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 16px;
+    font-family: 'Roboto', sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 54px;
+  }
+  .botao-depois {
+    background: transparent;
+    color: var(--texto-apagado);
+    border: 1px solid var(--azul-borda-fraquissimo);
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 15px;
+    font-family: 'Roboto', sans-serif;
+    cursor: pointer;
+    min-height: 50px;
+  }
+
+  /* ===== TELA INÍCIO ===== */
+  .microscopio { font-size: 80px; margin-bottom: 20px; animation: pulsar 2s ease-in-out infinite; }
+  .titulo-jogo { font-size: 28px; font-weight: 700; color: var(--texto-destaque); text-align: center; margin-bottom: 8px; line-height: 1.2; }
+  .subtitulo-jogo { font-size: 15px; color: var(--texto-apagado); text-align: center; margin-bottom: 14px; }
+  .icone-instalado {
+    display: none;
+    background: var(--azul-escuro-card);
+    border: 1px solid var(--azul-borda);
+    border-radius: 20px;
+    padding: 7px 18px;
+    font-size: 14px;
+    color: var(--verde-ok);
+    margin-bottom: 28px;
+    align-items: center;
+    gap: 6px;
+  }
+  .icone-instalado.visivel { display: flex; }
+
+  .botao-primario {
+    background: var(--azul-borda);
+    color: var(--texto-principal);
+    border: none;
+    border-radius: 14px;
+    padding: 18px;
+    font-size: 18px;
+    font-family: 'Roboto', sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    max-width: 320px;
+    margin-bottom: 14px;
+    min-height: 58px;
+  }
+  .botao-secundario {
+    background: transparent;
+    color: var(--texto-destaque);
+    border: 1px solid var(--azul-borda-fraquissimo);
+    border-radius: 14px;
+    padding: 16px;
+    font-size: 17px;
+    font-family: 'Roboto', sans-serif;
+    cursor: pointer;
+    width: 100%;
+    max-width: 320px;
+    min-height: 54px;
+  }
+
+  /* ===== TELA INSTRUÇÕES ===== */
+  .instrucoes-titulo { color: var(--texto-destaque); font-size: 24px; font-weight: 700; margin-bottom: 20px; }
+  .caixa-instrucoes {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--azul-borda-fraco);
+    border-radius: 16px;
+    padding: 20px;
+    width: 100%;
+    max-width: 400px;
+    margin-bottom: 16px;
+  }
+  .titulo-instrucoes { color: var(--texto-destaque); font-size: 16px; font-weight: 700; margin-bottom: 14px; text-align: center; }
+  .item-instrucao { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; font-size: 15px; color: var(--texto-medio); line-height: 1.5; }
+  .num-instrucao {
+    background: var(--azul-borda);
+    color: var(--texto-principal);
+    border-radius: 50%;
+    width: 28px; height: 28px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+  }
+  .etiqueta-bonus {
+    display: inline-block;
+    background: var(--azul-borda-fraco);
+    color: var(--texto-destaque);
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  /* ===== TELA JOGO ===== */
+  #tela-jogo {
+    justify-content: flex-start;
+    padding-top: 20px;
+    gap: 0;
+  }
+  .cabecalho-jogo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    max-width: 500px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--azul-borda-fraco);
+  }
+  .bloco-hud { text-align: center; }
+  .rotulo-hud { font-size: 12px; color: var(--texto-apagado); margin-bottom: 4px; }
+  .valor-hud { font-size: 24px; font-weight: 700; color: var(--texto-destaque); }
+  .vidas-display { display: flex; gap: 4px; justify-content: center; }
+  .coracao { font-size: 22px; transition: all 0.3s; }
+  .coracao.perdido { opacity: 0.2; filter: grayscale(1); }
+  .etiqueta-fase {
+    background: var(--azul-escuro-card);
+    border: 1px solid var(--azul-borda);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 13px;
+    color: var(--texto-destaque);
+    font-weight: 500;
+  }
+
+  .area-pergunta { width: 100%; max-width: 500px; }
+  .titulo-fase { font-size: 12px; color: var(--texto-apagado); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+  .display-microbe { font-size: 64px; text-align: center; margin-bottom: 14px; animation: balanco 1.5s ease-in-out infinite; }
+  .texto-pergunta { font-size: 19px; color: #d0e8ff; margin-bottom: 22px; line-height: 1.5; font-weight: 500; }
+
+  .opcoes { display: flex; flex-direction: column; gap: 10px; }
+  .botao-opcao {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--azul-borda-fraco);
+    border-radius: 14px;
+    padding: 16px 18px;
+    color: var(--texto-claro);
+    font-size: 16px;
+    font-family: 'Roboto', sans-serif;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 58px;
+    width: 100%;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .botao-opcao:active { background: rgba(30,95,168,0.35); }
+  .botao-opcao.correto { background: var(--fundo-ok); border-color: var(--borda-ok); color: var(--verde-ok); pointer-events: none; }
+  .botao-opcao.errado { background: var(--fundo-erro); border-color: var(--borda-erro); color: var(--vermelho-erro); pointer-events: none; }
+  .botao-opcao.desabilitado { opacity: 0.5; pointer-events: none; }
+  .letra-opcao {
+    background: var(--azul-borda-fraco);
+    color: var(--texto-destaque);
+    border-radius: 8px;
+    width: 30px; height: 30px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700;
+  }
+
+  .botoes-vf { display: flex; gap: 12px; }
+  .botao-vf {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--azul-borda-fraco);
+    border-radius: 14px;
+    padding: 20px 16px;
+    color: var(--texto-claro);
+    font-size: 18px;
+    font-family: 'Roboto', sans-serif;
+    cursor: pointer;
+    font-weight: 700;
+    flex: 1;
+    min-height: 64px;
+    transition: background 0.15s;
+  }
+  .botao-vf:active { background: rgba(30,95,168,0.35); }
+  .botao-vf.correto { background: var(--fundo-ok); border-color: var(--borda-ok); color: var(--verde-ok); pointer-events: none; }
+  .botao-vf.errado { background: var(--fundo-erro); border-color: var(--borda-erro); color: var(--vermelho-erro); pointer-events: none; }
+  .botao-vf.desabilitado { opacity: 0.5; pointer-events: none; }
+
+  .feedback-resposta { text-align: center; margin-top: 16px; font-size: 15px; min-height: 22px; font-weight: 500; line-height: 1.4; }
+  .feedback-resposta.ok { color: var(--verde-ok); }
+  .feedback-resposta.erro { color: var(--vermelho-erro); }
+  .aviso-sequencia { text-align: center; font-size: 15px; color: var(--amarelo); margin-top: 8px; min-height: 20px; font-weight: 700; }
+
+  .barra-cidade { width: 100%; max-width: 500px; margin-top: 20px; padding-bottom: 20px; }
+  .rotulo-barra { font-size: 12px; color: var(--texto-apagado); margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .trilha-barra { background: #0d2040; border-radius: 6px; height: 10px; overflow: hidden; border: 1px solid var(--azul-borda-fraco); }
+  .preenchimento-barra { height: 100%; background: var(--azul-borda); border-radius: 6px; transition: width 0.4s; }
+
+  /* ===== TELA RESULTADO ===== */
+  .icone-resultado { font-size: 88px; margin-bottom: 16px; animation: quicar 0.6s ease; }
+  .titulo-resultado { font-size: 30px; font-weight: 700; color: var(--texto-destaque); margin-bottom: 10px; }
+  .pontuacao-resultado { font-size: 56px; font-weight: 700; color: var(--amarelo); margin-bottom: 4px; }
+  .sub-resultado { font-size: 16px; color: var(--texto-apagado); margin-bottom: 28px; }
+  .estatisticas-resultado {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--azul-borda-fraco);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 28px;
+    width: 100%;
+    max-width: 320px;
+  }
+  .linha-stat { display: flex; justify-content: space-between; font-size: 15px; color: var(--texto-medio); padding: 8px 0; border-bottom: 1px solid var(--azul-borda-fraco); }
+  .linha-stat:last-child { border-bottom: none; }
+  .valor-stat { color: var(--texto-claro); font-weight: 700; }
+
+  /* ===== ANIMAÇÕES ===== */
+  @keyframes flutuar { 0%,100%{transform:translateY(0) rotate(0deg)} 50%{transform:translateY(-16px) rotate(6deg)} }
+  @keyframes pulsar { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+  @keyframes balanco { 0%,100%{transform:rotate(-6deg)} 50%{transform:rotate(6deg)} }
+  @keyframes quicar { 0%{transform:scale(0.4);opacity:0} 70%{transform:scale(1.15)} 100%{transform:scale(1);opacity:1} }
+
+  /* ===== DESKTOP ===== */
+  @media (min-width: 600px) {
+    .botao-primario, .botao-secundario { font-size: 16px; padding: 16px; }
+    .titulo-jogo { font-size: 32px; }
+    .texto-pergunta { font-size: 18px; }
+    .popup-botoes { flex-direction: row; }
+  }
+</style>
+</head>
+<body>
+
+<div id="particulas"></div>
+
+<!-- POPUP INSTALAÇÃO -->
+<div id="popup-instalacao">
+  <div id="caixa-popup">
+    <div class="popup-icone">🔬</div>
+    <div class="popup-titulo">Instalar o jogo</div>
+    <div class="popup-texto">Adicione "Combate aos Microrganismos" à sua tela inicial e jogue a qualquer momento!</div>
+    <div class="popup-botoes">
+      <button class="botao-instalar" id="btn-confirmar-instalar">⬇️ Instalar agora</button>
+      <button class="botao-depois" id="btn-recusar-instalar">Agora não</button>
+    </div>
+  </div>
+</div>
+
+<!-- TELA INÍCIO -->
+<div id="tela-inicio" class="tela ativa">
+  <div class="microscopio">🔬</div>
+  <div class="titulo-jogo">Combate aos Microrganismos</div>
+  <div class="subtitulo-jogo">Aprenda Ciência Através da Programação</div>
+  <div class="icone-instalado" id="icone-app-instalado">✅ Jogo instalado</div>
+  <button class="botao-primario" onclick="iniciarJogo()">🎮 Jogar</button>
+  <button class="botao-secundario" onclick="mostrarTela('tela-instrucoes')">❓ Como Jogar</button>
+</div>
+
+<!-- TELA INSTRUÇÕES -->
+<div id="tela-instrucoes" class="tela" style="justify-content:flex-start; padding-top:32px; gap:0;">
+  <div class="instrucoes-titulo">Como Jogar</div>
+  <div class="caixa-instrucoes">
+    <div class="titulo-instrucoes">🎯 Objetivo</div>
+    <div class="item-instrucao"><span class="num-instrucao">1</span><span>Você é um cientista protegendo a cidade de microrganismos perigosos!</span></div>
+    <div class="item-instrucao"><span class="num-instrucao">2</span><span>Responda corretamente às perguntas para ganhar pontos.</span></div>
+    <div class="item-instrucao"><span class="num-instrucao">3</span><span>Você tem 3 vidas ❤️. Cada erro remove uma vida.</span></div>
+  </div>
+  <div class="caixa-instrucoes">
+    <div class="titulo-instrucoes">🏆 Pontuação</div>
+    <div class="item-instrucao"><span class="num-instrucao">+</span><span>Acerto: <span class="etiqueta-bonus">+10 pts</span></span></div>
+    <div class="item-instrucao"><span class="num-instrucao">🔥</span><span>3 acertos seguidos: <span class="etiqueta-bonus">+20 bônus!</span></span></div>
+    <div class="item-instrucao"><span class="num-instrucao">3</span><span>3 fases: Identificar → Verdadeiro/Falso → Prevenção</span></div>
+  </div>
+  <button class="botao-secundario" style="max-width:400px; margin-top:8px;" onclick="mostrarTela('tela-inicio')">← Voltar</button>
+</div>
+
+<!-- TELA JOGO -->
+<div id="tela-jogo" class="tela">
+  <div class="cabecalho-jogo">
+    <div class="bloco-hud">
+      <div class="rotulo-hud">Pontos</div>
+      <div class="valor-hud" id="hud-pontos">0</div>
+    </div>
+    <div class="bloco-hud">
+      <div class="rotulo-hud">Vidas</div>
+      <div class="vidas-display" id="hud-vidas">
+        <span class="coracao">❤️</span><span class="coracao">❤️</span><span class="coracao">❤️</span>
+      </div>
+    </div>
+    <div class="bloco-hud">
+      <div class="etiqueta-fase" id="hud-fase">Fase 1</div>
+    </div>
+  </div>
+
+  <div class="area-pergunta" id="area-pergunta"></div>
+
+  <div class="barra-cidade">
+    <div class="rotulo-barra">
+      <span>🏙️ Saúde da Cidade</span>
+      <span id="pct-cidade">0%</span>
+    </div>
+    <div class="trilha-barra">
+      <div class="preenchimento-barra" id="preenchimento-cidade" style="width:0%"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TELA RESULTADO -->
+<div id="tela-resultado" class="tela">
+  <div class="icone-resultado" id="icone-resultado">🏆</div>
+  <div class="titulo-resultado" id="titulo-resultado">Missão Concluída!</div>
+  <div class="pontuacao-resultado" id="pontuacao-resultado">0</div>
+  <div class="sub-resultado">pontos</div>
+  <div class="estatisticas-resultado" id="estatisticas-resultado"></div>
+  <button class="botao-primario" onclick="iniciarJogo()">🔄 Jogar Novamente</button>
+  <button class="botao-secundario" style="max-width:320px; margin-top:12px;" onclick="mostrarTela('tela-inicio')">🏠 Início</button>
+</div>
+
+<script>
+const PERGUNTAS = [
+  {fase:1,tipo:'mc',microbe:'🦠',texto:'Qual destes é um vírus?',opcoes:['Salmonella','HIV','Lactobacillus','Streptococcus'],resp:1,info:'O HIV é um retrovírus que ataca os linfócitos T.'},
+  {fase:1,tipo:'mc',microbe:'🧫',texto:'Qual é uma bactéria causadora de doenças?',opcoes:['COVID-19','Dengue','Streptococcus','Lactobacillus'],resp:2,info:'Streptococcus pode causar amigdalite e escarlatina.'},
+  {fase:1,tipo:'mc',microbe:'🦟',texto:'Qual vírus é transmitido pelo mosquito Aedes aegypti?',opcoes:['HIV','Dengue','Streptococcus','E. coli'],resp:1,info:'Dengue e Zika são transmitidos pelo Aedes!'},
+  {fase:1,tipo:'mc',microbe:'🔬',texto:'Qual destes é uma bactéria benéfica ao corpo humano?',opcoes:['Salmonella','E. coli patogênica','Lactobacillus','Vírus da Gripe'],resp:2,info:'Lactobacillus vive no intestino e ajuda a digestão.'},
+  {fase:2,tipo:'vf',microbe:'💊',texto:'As bactérias são sempre prejudiciais à saúde.',resp:false,info:'Falso! Bactérias como Lactobacillus são essenciais para a saúde.'},
+  {fase:2,tipo:'vf',microbe:'🤧',texto:'Vírus podem ser combatidos com antibióticos.',resp:false,info:'Falso! Antibióticos só agem em bactérias, nunca em vírus.'},
+  {fase:2,tipo:'vf',microbe:'💉',texto:'A vacina estimula o sistema imunológico a criar defesas.',resp:true,info:'Correto! A vacina treina nosso sistema imune para combater doenças.'},
+  {fase:2,tipo:'vf',microbe:'🧼',texto:'Lavar as mãos com sabão elimina microrganismos prejudiciais.',resp:true,info:'Correto! Lavar as mãos é a medida preventiva mais eficaz!'},
+  {fase:3,tipo:'mc',microbe:'🛡️',texto:'Qual ação ajuda a prevenir doenças infecciosas?',opcoes:['Não lavar as mãos','Compartilhar objetos pessoais','Vacinar-se','Comer alimentos estragados'],resp:2,info:'Vacinar-se é a principal forma de prevenção coletiva!'},
+  {fase:3,tipo:'mc',microbe:'🍃',texto:'Como evitar a transmissão de doenças respiratórias?',opcoes:['Abraçar pessoas doentes','Usar máscara e cobrir a tosse','Não abrir janelas','Compartilhar talheres'],resp:1,info:'Máscaras e etiqueta respiratória protegem a todos.'},
+  {fase:3,tipo:'mc',microbe:'💧',texto:'O que ajuda a controlar o mosquito da Dengue?',opcoes:['Acumular água parada','Deixar vasos com água','Eliminar criadouros de água','Usar roupas escuras'],resp:2,info:'Eliminar água parada impede a reprodução do Aedes aegypti!'},
+];
+
+let estadoJogo = {};
+let eventoInstalacao = null;
+const CHAVE_INSTALADO = 'combate_microrganismos_instalado';
+
+function criarParticulas() {
+  const c = document.getElementById('particulas');
+  const emojis = ['🦠','🧫','💊','🔬','🧬'];
+  for (let i = 0; i < 14; i++) {
+    const p = document.createElement('div');
+    p.className = 'particula';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.top = Math.random() * 100 + '%';
+    p.style.fontSize = (14 + Math.random() * 18) + 'px';
+    p.style.animationDuration = (7 + Math.random() * 8) + 's';
+    p.style.animationDelay = (-Math.random() * 8) + 's';
+    p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    c.appendChild(p);
+  }
+}
+
+function verificarInstalacao() {
+  if (localStorage.getItem(CHAVE_INSTALADO) === 'sim') {
+    mostrarIconeInstalado();
+    return;
+  }
+  if (eventoInstalacao) mostrarPopupInstalacao();
+}
+
+function mostrarIconeInstalado() {
+  document.getElementById('icone-app-instalado').classList.add('visivel');
+}
+
+function mostrarPopupInstalacao() {
+  document.getElementById('popup-instalacao').classList.add('visivel');
+}
+
+function fecharPopup() {
+  document.getElementById('popup-instalacao').classList.remove('visivel');
+}
+
+document.getElementById('btn-recusar-instalar').addEventListener('click', fecharPopup);
+
+document.getElementById('btn-confirmar-instalar').addEventListener('click', async () => {
+  fecharPopup();
+  if (eventoInstalacao) {
+    eventoInstalacao.prompt();
+    const { outcome } = await eventoInstalacao.userChoice;
+    if (outcome === 'accepted') {
+      localStorage.setItem(CHAVE_INSTALADO, 'sim');
+      mostrarIconeInstalado();
+    }
+    eventoInstalacao = null;
+  } else {
+    localStorage.setItem(CHAVE_INSTALADO, 'sim');
+    mostrarIconeInstalado();
+  }
+});
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  eventoInstalacao = e;
+  if (localStorage.getItem(CHAVE_INSTALADO) !== 'sim') mostrarPopupInstalacao();
+});
+
+window.addEventListener('appinstalled', () => {
+  localStorage.setItem(CHAVE_INSTALADO, 'sim');
+  mostrarIconeInstalado();
+  eventoInstalacao = null;
+});
+
+function mostrarTela(id) {
+  document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
+  document.getElementById(id).classList.add('ativa');
+  window.scrollTo(0, 0);
+}
+
+function iniciarJogo() {
+  const embaralhadas = [...PERGUNTAS].sort(() => Math.random() - 0.5);
+  estadoJogo = { perguntas: embaralhadas, indice: 0, pontos: 0, vidas: 3, sequencia: 0, acertos: 0, erros: 0, inicio: Date.now() };
+  mostrarTela('tela-jogo');
+  renderizarPergunta();
+}
+
+function atualizarHUD() {
+  document.getElementById('hud-pontos').textContent = estadoJogo.pontos;
+  document.querySelectorAll('.coracao').forEach((el, i) => el.classList.toggle('perdido', i >= estadoJogo.vidas));
+  const q = estadoJogo.perguntas[estadoJogo.indice];
+  document.getElementById('hud-fase').textContent = 'Fase ' + (q?.fase || 1);
+  const pct = Math.round((estadoJogo.indice / estadoJogo.perguntas.length) * 100);
+  document.getElementById('preenchimento-cidade').style.width = pct + '%';
+  document.getElementById('pct-cidade').textContent = pct + '%';
+}
+
+function renderizarPergunta() {
+  if (estadoJogo.indice >= estadoJogo.perguntas.length) { finalizarJogo(true); return; }
+  const q = estadoJogo.perguntas[estadoJogo.indice];
+  atualizarHUD();
+  const area = document.getElementById('area-pergunta');
+  const nomesFases = { 1: '🦠 Fase 1 — Identificando microrganismos', 2: '✅ Fase 2 — Verdadeiro ou Falso', 3: '🛡️ Fase 3 — Prevenção' };
+  let html = '<div class="titulo-fase">' + nomesFases[q.fase] + '</div>';
+  html += '<div class="display-microbe">' + q.microbe + '</div>';
+  html += '<div class="texto-pergunta">' + q.texto + '</div>';
+  if (q.tipo === 'mc') {
+    const letras = ['A','B','C','D'];
+    html += '<div class="opcoes">';
+    q.opcoes.forEach((op, i) => {
+      html += '<button class="botao-opcao" onclick="responderMultipla(' + i + ')" id="opc-' + i + '"><span class="letra-opcao">' + letras[i] + '</span>' + op + '</button>';
+    });
+    html += '</div>';
+  } else {
+    html += '<div class="botoes-vf"><button class="botao-vf" onclick="responderVF(true)" id="vf-true">Verdadeiro</button><button class="botao-vf" onclick="responderVF(false)" id="vf-false">Falso</button></div>';
+  }
+  html += '<div class="feedback-resposta" id="feedback-atual"></div>';
+  html += '<div class="aviso-sequencia" id="aviso-seq"></div>';
+  area.innerHTML = html;
+  window.scrollTo(0, 0);
+}
+
+function processarResposta(acertou, elCorreto, elErrado) {
+  const fb = document.getElementById('feedback-atual');
+  const seq = document.getElementById('aviso-seq');
+  const q = estadoJogo.perguntas[estadoJogo.indice];
+  document.querySelectorAll('.botao-opcao, .botao-vf').forEach(b => b.classList.add('desabilitado'));
+  if (acertou) {
+    estadoJogo.pontos += 10;
+    estadoJogo.sequencia++;
+    estadoJogo.acertos++;
+    elCorreto && elCorreto.classList.add('correto');
+    fb.className = 'feedback-resposta ok';
+    fb.textContent = '✓ Correto! ' + q.info;
+    if (estadoJogo.sequencia % 3 === 0) {
+      estadoJogo.pontos += 20;
+      seq.textContent = '🔥 Sequência de ' + estadoJogo.sequencia + ' acertos! +20 bônus!';
+    } else {
+      seq.textContent = '';
+    }
+  } else {
+    estadoJogo.sequencia = 0;
+    estadoJogo.vidas--;
+    estadoJogo.erros++;
+    elErrado && elErrado.classList.add('errado');
+    elCorreto && elCorreto.classList.add('correto');
+    fb.className = 'feedback-resposta erro';
+    fb.textContent = '✗ Errado. ' + q.info;
+    seq.textContent = '';
+    atualizarHUD();
+    if (estadoJogo.vidas <= 0) { setTimeout(() => finalizarJogo(false), 1600); return; }
+  }
+  atualizarHUD();
+  estadoJogo.indice++;
+  setTimeout(renderizarPergunta, 1800);
+}
+
+function responderMultipla(i) {
+  const q = estadoJogo.perguntas[estadoJogo.indice];
+  processarResposta(i === q.resp, document.getElementById('opc-' + q.resp), i !== q.resp ? document.getElementById('opc-' + i) : null);
+}
+
+function responderVF(val) {
+  const q = estadoJogo.perguntas[estadoJogo.indice];
+  const acertou = val === q.resp;
+  processarResposta(acertou, document.getElementById('vf-' + q.resp), acertou ? null : document.getElementById('vf-' + val));
+}
+
+function finalizarJogo(venceu) {
+  mostrarTela('tela-resultado');
+  document.getElementById('icone-resultado').textContent = venceu ? '🏆' : '💔';
+  document.getElementById('titulo-resultado').textContent = venceu ? 'Missão Concluída!' : 'Missão Falhou';
+  document.getElementById('pontuacao-resultado').textContent = estadoJogo.pontos;
+  const secs = Math.round((Date.now() - estadoJogo.inicio) / 1000);
+  const total = estadoJogo.acertos + estadoJogo.erros;
+  const precisao = total > 0 ? Math.round(estadoJogo.acertos / total * 100) : 0;
+  document.getElementById('estatisticas-resultado').innerHTML =
+    '<div class="linha-stat"><span>Acertos</span><span class="valor-stat">' + estadoJogo.acertos + '</span></div>' +
+    '<div class="linha-stat"><span>Erros</span><span class="valor-stat">' + estadoJogo.erros + '</span></div>' +
+    '<div class="linha-stat"><span>Precisão</span><span class="valor-stat">' + precisao + '%</span></div>' +
+    '<div class="linha-stat"><span>Tempo</span><span class="valor-stat">' + secs + 's</span></div>';
+}
+
+criarParticulas();
+verificarInstalacao();
+</script>
+</body>
+</html>
