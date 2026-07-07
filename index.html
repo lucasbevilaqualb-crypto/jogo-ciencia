@@ -440,6 +440,7 @@ const PERGUNTAS = [
 let estadoJogo = {};
 let eventoInstalacao = null;
 const CHAVE_INSTALADO = 'combate_microrganismos_instalado';
+const fundoMusic = new Audio('./src/fundo.mp3')
 
 function criarParticulas() {
   const c = document.getElementById('particulas');
@@ -514,6 +515,8 @@ function mostrarTela(id) {
 }
 
 function iniciarJogo() {
+  fundoMusic.play();
+  fundoMusic.loop = true;
   const embaralhadas = [...PERGUNTAS].sort(() => Math.random() - 0.5);
   estadoJogo = { perguntas: embaralhadas, indice: 0, pontos: 0, vidas: 3, sequencia: 0, acertos: 0, erros: 0, inicio: Date.now() };
   mostrarTela('tela-jogo');
