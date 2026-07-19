@@ -440,7 +440,10 @@ const PERGUNTAS = [
 let estadoJogo = {};
 let eventoInstalacao = null;
 const CHAVE_INSTALADO = 'combate_microrganismos_instalado';
-const fundoMusic = new Audio('./src/fundo.mp3')
+const somFundo = new Audio('./src/fundo.mp3');
+const somAcertou = new Audio('./src/acerto.mp3');
+const somErrou = new Audio('./src/erro.mp3');
+const somFinal = new Audio('./src/final.mp3');
 
 function criarParticulas() {
   const c = document.getElementById('particulas');
@@ -515,8 +518,9 @@ function mostrarTela(id) {
 }
 
 function iniciarJogo() {
-  fundoMusic.play();
-  fundoMusic.loop = true;
+  somFundo.play();
+  somFundo.loop = true;
+  somFundo.volume = 0.5;
   const embaralhadas = [...PERGUNTAS].sort(() => Math.random() - 0.5);
   estadoJogo = { perguntas: embaralhadas, indice: 0, pontos: 0, vidas: 3, sequencia: 0, acertos: 0, erros: 0, inicio: Date.now() };
   mostrarTela('tela-jogo');
@@ -534,6 +538,8 @@ function atualizarHUD() {
 }
 
 function renderizarPergunta() {
+  somErrou.pause();
+  somErrou.currentTime = 0;
   if (estadoJogo.indice >= estadoJogo.perguntas.length) { finalizarJogo(true); return; }
   const q = estadoJogo.perguntas[estadoJogo.indice];
   atualizarHUD();
@@ -564,6 +570,7 @@ function processarResposta(acertou, elCorreto, elErrado) {
   const q = estadoJogo.perguntas[estadoJogo.indice];
   document.querySelectorAll('.botao-opcao, .botao-vf').forEach(b => b.classList.add('desabilitado'));
   if (acertou) {
+    somAcertou.play();
     estadoJogo.pontos += 10;
     estadoJogo.sequencia++;
     estadoJogo.acertos++;
@@ -577,6 +584,7 @@ function processarResposta(acertou, elCorreto, elErrado) {
       seq.textContent = '';
     }
   } else {
+    somErrou.play();
     estadoJogo.sequencia = 0;
     estadoJogo.vidas--;
     estadoJogo.erros++;
@@ -606,6 +614,9 @@ function responderVF(val) {
 
 function finalizarJogo(venceu) {
   mostrarTela('tela-resultado');
+  somFundo.pause();
+  somFundo.currentTime = 0;
+  somFinal.play();
   document.getElementById('icone-resultado').textContent = venceu ? '🏆' : '💔';
   document.getElementById('titulo-resultado').textContent = venceu ? 'Missão Concluída!' : 'Missão Falhou';
   document.getElementById('pontuacao-resultado').textContent = estadoJogo.pontos;
