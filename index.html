@@ -594,11 +594,11 @@ function processarResposta(acertou, elCorreto, elErrado) {
     fb.textContent = '✗ Errado. ' + q.info;
     seq.textContent = '';
     atualizarHUD();
-    if (estadoJogo.vidas <= 0) { setTimeout(() => finalizarJogo(false), 1600); return; }
+    if (estadoJogo.vidas <= 0) { setTimeout(() => finalizarJogo(false), 5000); return; }
   }
   atualizarHUD();
   estadoJogo.indice++;
-  setTimeout(renderizarPergunta, 1800);
+  setTimeout(renderizarPergunta, 5000);
 }
 
 function responderMultipla(i) {
